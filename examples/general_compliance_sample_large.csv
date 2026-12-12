@@ -1,0 +1,121 @@
+customer_id,email,phone,address,consent_given,account_status,created_at,country
+1,grace@sample.com,+16824525879,3647 Lake Rd,True,active,2015-06-16,Germany
+2,bob@@mail.com,+447749873869,647 Elm St,True,active,2019-04-27,USA
+3,carol@test.com,+918221769851,5484 Park Blvd,True,active,2021-12-09,USA
+4,noatsymbol.com,+447625044671,4094 Ocean St,True,deleted,2021-04-28,Australia
+5,hank@sample.com,+13806918094,1858 Hilltop Ave,False,active,2023-04-08,Australia
+6,noatsymbol.com,+919971750954,5754 Park St,True,active,2016-09-18,USA
+7,dave@test.com,+14296238081,,True,active,2016-12-09,UK
+8,bob@@mail.com,+447417140227,9360 Hilltop Rd,True,deleted,2023-06-15,Brazil
+9,grace@sample.com,+12327818588,4214 Lake St,False,deleted,2016-07-08,Brazil
+10,alice@mail.com,+12457754671,,True,active,2016-12-12,Brazil
+11,dave@mail.com,+917363141801,6821 Hilltop St,True,deleted,2022-03-20,Brazil
+12,eve@mail.com,888-555,,True,deleted,2017-08-08,USA
+13,carol@mail.com,+917698353703,7976 Lake Rd,False,active,2018-12-29,Australia
+14,grace@sample.com,,8404 Hilltop Rd,True,deleted,2023-11-18,France
+15,carol@sample.com,+14618050398,4357 Lake Blvd,True,deleted,2023-10-13,France
+16,hank@test.com,+447008104004,6337 Ocean Rd,True,deleted,2021-05-18,Germany
+17,frank@email.com,+14190279508,5053 Elm Blvd,True,active,2021-05-05,Germany
+18,ian@email.com,+14472651043,4472 Valley St,True,deleted,2015-07-04,France
+19,grace@email.com,+447431207582,2227 Elm Blvd,True,active,2018-09-16,USA
+20,testemail,+17361474118,6406 Park St,True,deleted,2016-08-30,UK
+21,jane@mail.com,888-555,6483 Elm Ave,True,active,2023-10-06,India
+22,alice@test.com,+917347279794,9726 Elm Rd,True,active,2016-08-19,Australia
+23,bob@test.com,+19012872163,2541 Valley Blvd,True,deleted,2018-09-22,France
+24,testemail,+917008137207,236 Center Ave,False,deleted,2022-07-20,Brazil
+25,bob@mail.com,+16091509144,1599 Lake St,False,deleted,2023-12-25,UK
+26,@missing.com,+16448818064,6493 Valley Rd,True,active,2015-03-11,India
+27,jane@sample.com,+17167560393,341 Lake St,False,deleted,2019-04-03,India
+28,grace@email.com,+15085188749,4903 Elm St,True,active,2016-11-18,Brazil
+29,dave@test.com,+447430630391,,True,deleted,2019-05-01,Brazil
+30,grace@sample.com,+917707681013,2236 Valley Ave,True,deleted,2016-12-20,Brazil
+31,noatsymbol.com,888-555,1500 Valley Rd,True,active,2020-01-29,Brazil
+32,carol@sample.com,+447634231886,,True,deleted,2022-08-17,Australia
+33,@missing.com,+917975837963,104 Valley St,True,active,2024-02-02,USA
+34,jane@test.com,+447834785395,6152 Ocean Rd,False,active,2015-09-26,France
+35,jane@test.com,+19941104532,9107 Valley St,True,deleted,2020-07-07,UK
+36,123@.com,+917811807524,3339 Valley Ave,True,deleted,2022-11-16,Australia
+37,jane@sample.com,+917940465030,5229 Elm Blvd,True,deleted,2019-07-12,Australia
+38,eve@test.com,+918193410257,6000 Ocean Rd,False,deleted,2021-06-15,UK
+39,jane@sample.com,+12485645081,9914 Park Ave,True,active,2016-01-07,India
+40,alice@sample.com,+918536541019,1638 Valley Rd,True,active,2015-08-24,USA
+41,ian@email.com,+16916185668,6507 Hilltop Rd,True,active,2019-06-27,Brazil
+42,@missing.com,9999999999,7129 Valley Rd,True,deleted,2021-09-15,UK
+43,bob@@mail.com,+13308875784,6228 Park St,True,deleted,2018-10-29,France
+44,bob@mail.com,+918200418477,355 Valley Blvd,True,deleted,2022-01-29,UK
+45,eve@mail.com,+447177897844,2760 Center Blvd,True,deleted,2020-10-17,France
+46,testemail,+917924237395,5847 Hilltop Ave,True,deleted,2022-12-04,Germany
+47,ian@email.com,+15571181053,,False,active,2023-08-29,Australia
+48,alice@email.com,+917986871826,,False,deleted,2018-08-14,USA
+49,wrong@mail,888-555,7698 Ocean Blvd,True,active,2018-06-30,Australia
+50,alice@mail.com,+918893342821,6944 Elm Rd,True,deleted,2019-02-08,Brazil
+51,hank@sample.com,+447598149058,9919 Hilltop St,True,active,2015-09-02,India
+52,ian@sample.com,+15168159107,2841 Lake St,True,active,2020-11-18,Australia
+53,grace@mail.com,+918479517448,7353 Ocean Ave,True,deleted,2016-09-04,Brazil
+54,testemail,+447930056524,,True,deleted,2017-12-06,India
+55,eve@email.com,+447524278623,5287 Hilltop Blvd,True,deleted,2022-11-22,Australia
+56,alice@test.com,+918446170751,,True,deleted,2018-03-08,India
+57,bob@@mail.com,+917632468829,,True,deleted,2016-02-01,Australia
+58,wrong@mail,+918575308301,1790 Hilltop Blvd,True,active,2019-06-22,UK
+59,hank@sample.com,+918558965381,4724 Ocean Blvd,True,deleted,2023-06-25,Germany
+60,alice@email.com,9999999999,9337 Park Blvd,False,active,2020-05-04,UK
+61,@missing.com,+447892897341,,True,deleted,2017-06-12,Germany
+62,123@.com,+917232886730,5821 Center Ave,True,deleted,2018-03-03,France
+63,carol@email.com,abcdefgh,1897 Hilltop Blvd,False,deleted,2023-10-07,Germany
+64,wrong@mail,99999,,False,deleted,2023-03-26,Germany
+65,bob@sample.com,+918200924364,,True,deleted,2015-07-17,USA
+66,wrong@mail,+447780126834,299 Main Rd,True,active,2018-12-01,Brazil
+67,hank@mail.com,12345,1712 Park Blvd,True,deleted,2023-09-29,France
+68,jane@test.com,+15132092275,8162 Hilltop St,False,active,2020-01-28,India
+69,bob@mail.com,abcdefgh,7658 Valley St,False,active,2021-07-10,France
+70,alice@email.com,+17162868263,948 Lake Rd,True,active,2023-03-07,UK
+71,hank@sample.com,abcdefgh,6828 Main St,True,deleted,2015-03-13,India
+72,carol@sample.com,+917502573512,5313 Elm Blvd,True,deleted,2019-12-23,USA
+73,grace@mail.com,+919864782844,1134 Ocean Blvd,True,deleted,2016-06-01,Brazil
+74,frank@mail.com,+13766824954,,True,active,2022-12-31,Brazil
+75,eve@mail.com,9999999999,,True,deleted,2015-06-26,UK
+76,grace@mail.com,+447443838972,5201 Elm Rd,True,active,2016-12-18,Australia
+77,ian@email.com,+918048497570,7217 Valley Rd,True,deleted,2015-03-01,USA
+78,grace@email.com,+447555526414,,True,active,2021-03-30,USA
+79,hank@test.com,9999999999,4200 Valley St,True,deleted,2017-08-22,India
+80,eve@email.com,99999,3197 Elm Rd,False,deleted,2016-06-02,USA
+81,testemail,99999,3992 Park Blvd,True,active,2019-05-09,Australia
+82,ian@mail.com,+447839099102,9282 Lake Rd,True,active,2023-11-23,UK
+83,ian@sample.com,abcdefgh,1677 Center Ave,True,deleted,2022-05-16,UK
+84,carol@email.com,+447856656446,,False,active,2017-07-15,Australia
+85,eve@email.com,+919019823475,7950 Valley Rd,True,deleted,2018-08-26,USA
+86,alice@email.com,abcdefgh,2855 Main St,False,deleted,2017-06-15,India
+87,bob@sample.com,+919818955970,6302 Valley Blvd,True,deleted,2022-04-25,Australia
+88,noatsymbol.com,+12772212301,8782 Park Rd,True,deleted,2021-08-01,France
+89,bob@@mail.com,+447937899718,5334 Center Blvd,True,active,2019-07-29,Germany
+90,testemail,+447259094763,3935 Hilltop Blvd,True,active,2024-04-05,India
+91,bob@email.com,+917929256176,9527 Hilltop Blvd,True,active,2017-06-20,Australia
+92,hank@test.com,+12269192991,8338 Elm Ave,True,active,2023-01-26,Germany
+93,dave@email.com,+13431777727,9989 Main Blvd,True,deleted,2015-08-14,France
+94,alice@test.com,+447730594604,7180 Park Ave,True,active,2021-06-04,Germany
+95,hank@sample.com,+13114735954,,True,deleted,2019-01-09,France
+96,noatsymbol.com,+917246946449,6204 Elm Ave,True,active,2017-10-30,USA
+97,jane@sample.com,+447357069454,1441 Elm Rd,True,deleted,2020-05-25,Brazil
+98,jane@email.com,+18739109210,,True,active,2017-04-08,France
+99,noatsymbol.com,+917841265131,5068 Hilltop St,True,active,2016-01-13,France
+100,carol@sample.com,+919240354939,3968 Lake Rd,False,deleted,2018-03-24,Germany
+101,123@.com,+918667146634,,True,active,2019-05-03,Germany
+102,alice@sample.com,9999999999,,False,active,2021-09-09,India
+103,testemail,99999,3762 Park Ave,False,active,2016-02-07,Germany
+104,eve@test.com,+917368492486,9496 Lake Rd,True,deleted,2021-10-01,USA
+105,dave@test.com,+18981004748,7092 Hilltop Blvd,True,active,2021-06-01,India
+106,testemail,+12805778897,4462 Ocean Ave,True,active,2022-09-21,Germany
+107,hank@mail.com,abcdefgh,50 Valley St,True,deleted,2017-02-11,India
+108,grace@sample.com,+447223879869,,True,deleted,2018-05-21,Germany
+109,wrong@mail,+917795811805,199 Center Rd,True,deleted,2022-09-22,Brazil
+110,bob@@mail.com,+447592886983,,True,deleted,2016-02-17,France
+111,testemail,12345,,True,deleted,2016-08-14,India
+112,123@.com,+917335483122,5187 Park Ave,True,deleted,2017-10-11,France
+113,hank@mail.com,+918634902317,,True,deleted,2019-05-04,India
+114,jane@email.com,,7772 Elm Ave,True,active,2019-05-18,UK
+115,hank@email.com,+447646826388,,True,active,2022-03-16,Germany
+116,alice@email.com,+918753080580,,False,active,2021-06-26,USA
+117,frank@email.com,+919149273981,4810 Center Blvd,True,deleted,2017-10-27,France
+118,wrong@mail,+447802596166,4663 Lake Ave,True,deleted,2016-02-16,UK
+119,carol@test.com,+447026341549,,True,active,2019-08-10,UK
+120,frank@test.com,888-555,5181 Hilltop Rd,True,deleted,2022-12-14,UK
