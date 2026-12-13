@@ -152,7 +152,10 @@ async function start() {
   const select = element("rules");
   if (select) {
     select.replaceChildren();
-    for (const policy of policies.filter((p) => !p.retired)) select.add(new Option(`${policy.industry} / ${policy.version}`, policy.id));
+    for (const policy of policies.filter((p) => !p.retired)) {
+      const scope = policy.scope === "workspace" ? " · workspace policy" : "";
+      select.add(new Option(`${policy.industry} / ${policy.version}${scope}`, policy.id));
+    }
     const showColumns = () => {
       const policy = policies.find((p) => p.id === select.value);
       element("columns").textContent = [...new Set(policy?.definition.rules.flatMap((r) => r.fields) || [])].join(", ");

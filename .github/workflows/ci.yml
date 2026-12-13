@@ -21,6 +21,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests scripts migrations
       - run: ruff format --check app tests scripts migrations
+      - run: pip-audit -r requirements.txt
       - run: pytest tests/unit -q --junitxml=test-results/unit.xml
       - uses: actions/upload-artifact@v4
         if: always()

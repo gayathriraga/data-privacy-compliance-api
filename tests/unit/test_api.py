@@ -123,6 +123,12 @@ def test_membership_changes_revoke_existing_tokens(client, headers):
     assert client.get("/api/v2/jobs", headers=analyst_token).status_code == 200
     assert (
         client.put(
+            "/api/v2/memberships", json={"subject": "analyst", "role": []}, headers=headers("admin")
+        ).status_code
+        == 400
+    )
+    assert (
+        client.put(
             "/api/v2/memberships",
             json={"subject": "admin", "role": "removed"},
             headers=headers("admin"),

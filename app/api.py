@@ -104,6 +104,7 @@ def rule_sets():
                 "version": r.version,
                 "digest": r.digest,
                 "retired": r.retired,
+                "scope": "bundled" if r.workspace_id is None else "workspace",
                 "definition": r.definition,
             }
             for r in rows
@@ -309,6 +310,7 @@ def set_membership():
         or set(body) != {"subject", "role"}
         or not isinstance(body["subject"], str)
         or not 1 <= len(body["subject"]) <= 200
+        or not isinstance(body["role"], str)
         or body["role"] not in {"analyst", "reviewer", "admin", "removed"}
     ):
         abort(400, "Expected identity-provider subject and supported role")
