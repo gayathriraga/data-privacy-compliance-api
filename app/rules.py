@@ -14,6 +14,10 @@ FIELDS = re.compile(r"[a-z][a-z0-9_]{0,63}")
 IDENTIFIER = re.compile(r"[a-z][a-z0-9_.-]{0,79}")
 
 
+class InvalidInput(ValueError):
+    """A data-conversion failure, distinct from a broken evaluator implementation."""
+
+
 def boolean(value):
     if isinstance(value, bool):
         return value
@@ -22,7 +26,7 @@ def boolean(value):
         return True
     if text in {"false", "0", "no"}:
         return False
-    raise ValueError("Invalid boolean")
+    raise InvalidInput("Invalid boolean")
 
 
 def present(value):
@@ -33,14 +37,17 @@ def number(value):
     try:
         parsed = Decimal(str(value).strip())
     except InvalidOperation as exc:
-        raise ValueError("Invalid number") from exc
+        raise InvalidInput("Invalid number") from exc
     if not parsed.is_finite():
-        raise ValueError("Invalid number")
+        raise InvalidInput("Invalid number")
     return parsed
 
 
 def date(value):
-    parsed = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    try:
+        parsed = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise InvalidInput("Invalid date") from exc
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
@@ -213,7 +220,7 @@ def evaluate(definition, row, evaluation_at):
     for rule in definition["rules"]:
         try:
             outcome = evaluate_operator(rule, row, evaluation_at)
-        except (ValueError, TypeError, OverflowError):
+        except InvalidInput:
             outcome = "fail"
         except Exception:
             outcome = "error"

@@ -9,7 +9,7 @@
 <div class="workspace"><aside>
 <form action="/workspace" method="post" class="workspace-picker"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label for="workspace">Workspace</label><select name="workspace" id="workspace">
-{% for m in memberships %}<option value="{{ m.workspace_id }}" {% if m.workspace_id == workspace %}selected{% endif %}>{{ m.workspace_id[:8] }}</option>{% endfor %}
+{% for m in memberships %}<option value="{{ m.workspace_id }}" {% if m.workspace_id == workspace %}selected{% endif %}>{{ m.workspace.name }}</option>{% endfor %}
 </select>{% if memberships|length > 1 %}<button class="secondary">Switch workspace</button>{% endif %}</form>
 {% if role in ['analyst','admin'] %}
 <section class="upload"><h2>New evaluation</h2><form id="upload-form">

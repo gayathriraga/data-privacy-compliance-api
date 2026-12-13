@@ -102,9 +102,10 @@ def test_not_applicable_and_missing_required():
     )
 
 
-def test_programming_errors_not_misreported_as_policy_failures(monkeypatch):
+@pytest.mark.parametrize("exception", [RuntimeError, TypeError, ValueError])
+def test_programming_errors_not_misreported_as_policy_failures(monkeypatch, exception):
     def broken(*args):
-        raise RuntimeError("raw@example.invalid")
+        raise exception("raw@example.invalid")
 
     monkeypatch.setattr(rules, "evaluate_operator", broken)
     finding = result("email", ["email"], {"email": "raw@example.invalid"})

@@ -26,6 +26,7 @@ class Workspace(db.Model):
 class Membership(db.Model):
     id = db.Column(db.String(36), primary_key=True, default=uid)
     workspace_id = db.Column(db.ForeignKey("workspace.id"), nullable=False, index=True)
+    workspace = db.relationship(Workspace)
     principal = db.Column(db.String(600), nullable=False)
     role = db.Column(db.String(12), nullable=False)
     __table_args__ = (UniqueConstraint("workspace_id", "principal"),)

@@ -1,6 +1,8 @@
 """Run against the actual Compose services, never the unit-test doubles."""
 
+import json
 import os
+import platform
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -90,11 +92,26 @@ def completed(headers, job_id):
 
 
 def test_concurrent_jobs_real_storage_and_permissions():
+    started = time.monotonic()
     headers = token()
     with ThreadPoolExecutor(max_workers=2) as pool:
         runs = list(pool.map(lambda _: upload(headers), range(2)))
     assert runs[0]["id"] != runs[1]["id"]
     results = [wait_for(lambda r=r: completed(headers, r["id"])) for r in runs]
+    output = ROOT / "test-results"
+    output.mkdir(exist_ok=True)
+    (output / "measurements.json").write_text(
+        json.dumps(
+            {
+                "scenario": "two simultaneous two-row synthetic uploads",
+                "elapsed_seconds": round(time.monotonic() - started, 3),
+                "host_cpu_count": os.cpu_count(),
+                "platform": platform.platform(),
+                "note": "End-to-end wall time including polling, not a throughput benchmark",
+            },
+            indent=2,
+        )
+    )
     urls = {a["url"] for run in results for a in run["artifacts"]}
     assert len(urls) == 6
     reviewer, outsider = token("reviewer"), token("outsider")
@@ -200,6 +217,22 @@ def test_postgres_backup_restore_and_immutable_rule_version():
         ),
     )
     assert result.strip()
+    verify_immutability = """
+from app import create_app
+from app.models import db
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+with create_app().app_context():
+    try:
+        db.session.execute(text("UPDATE rule_set SET version='forbidden'"))
+        db.session.commit()
+    except DBAPIError:
+        db.session.rollback()
+        print("blocked")
+    else:
+        raise AssertionError("Immutable rule trigger missing")
+"""
+    assert "blocked" in compose("exec", "-T", "web", "python", "-c", verify_immutability)
     backup = subprocess.run(
         [
             "docker",

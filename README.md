@@ -8,6 +8,10 @@ An original innovation by **Gayathri S**, evolving from an MBA rule-checking pro
 
 An analyst uploads a CSV and chooses a published policy version. A background worker evaluates each row in an isolated job. The live dashboard shows progress, risk distribution and paginated findings; authorized users can export results without copying personal data into finding messages.
 
+![V2 analyst dashboard using synthetic fixtures](assets/v2-dashboard.png)
+
+[Mobile reviewer view](assets/v2-reviewer-mobile.png) · [Verification evidence](docs/verification.md)
+
 ### What changed
 
 | MBA prototype | V2 |
