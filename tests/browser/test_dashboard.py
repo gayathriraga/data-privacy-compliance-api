@@ -43,9 +43,13 @@ def test_login_upload_findings_export_and_logout():
         assert download.value.suggested_filename.endswith("findings.csv")
         page.screenshot(path="test-results/dashboard.png", full_page=True)
         page.get_by_role("button", name="Sign out").click()
-        expect(page.get_by_role("link", name="Sign in to your workspace")).to_be_visible(
-            timeout=30000
-        )
+        try:
+            expect(page.get_by_role("link", name="Sign in to your workspace")).to_be_visible(
+                timeout=30000
+            )
+        except AssertionError:
+            page.screenshot(path="test-results/logout-failure.png", full_page=True)
+            raise
         assert not errors, errors
         context.close()
         context = browser.new_context(viewport={"width": 390, "height": 844})

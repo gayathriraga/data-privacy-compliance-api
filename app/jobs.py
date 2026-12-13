@@ -6,6 +6,7 @@ import io
 import json
 import logging
 import re
+import tempfile
 from collections import Counter
 from datetime import timedelta
 
@@ -126,7 +127,11 @@ def claim(job_id):
     attempt_id = uid()
     result = db.session.execute(
         update(Job)
-        .where(Job.id == job_id, Job.state == "queued")
+        .where(
+            Job.id == job_id,
+            Job.state == "queued",
+            Job.attempt_count < current_app.config["MAX_ATTEMPTS"],
+        )
         .values(
             state="running",
             active_attempt=attempt_id,
@@ -167,9 +172,8 @@ def record_chunk(job_id, attempt_id, records, progress):
     db.session.commit()
 
 
-def csv_bytes(headers, rows):
-    buffer = io.StringIO(newline="")
-    writer = csv.writer(buffer)
+def write_csv(target, headers, rows):
+    writer = csv.writer(target)
     writer.writerow(headers)
     for row in rows:
         # Also protects future text fields added to exports; no raw CSV values are exported.
@@ -181,7 +185,40 @@ def csv_bytes(headers, rows):
                 for v in row
             ]
         )
+
+
+def csv_bytes(headers, rows):
+    buffer = io.StringIO(newline="")
+    write_csv(buffer, headers, rows)
     return buffer.getvalue().encode("utf-8")
+
+
+def export_findings(job_id, attempt_id, processed, key):
+    fields = ["row_number", "rule_id", "outcome", "severity", "weight", "message"]
+
+    def records():
+        last_id = 0
+        while True:
+            heartbeat(job_id, attempt_id, processed)
+            db.session.commit()
+            batch = db.session.execute(
+                db.select(Finding.id, *[getattr(Finding, field) for field in fields])
+                .where(Finding.attempt_id == attempt_id, Finding.id > last_id)
+                .order_by(Finding.id)
+                .limit(2000)
+            ).all()
+            if not batch:
+                break
+            for row in batch:
+                yield list(row)[1:]
+            last_id = batch[-1][0]
+
+    # Findings can greatly outnumber uploaded rows. Do not build the export in RAM.
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", newline="") as file:
+        write_csv(file, fields, records())
+        file.flush()
+        file.seek(0)
+        store().put(key, file.buffer)
 
 
 def process(job_id):
@@ -230,17 +267,8 @@ def process(job_id):
             score_key,
             csv_bytes(["row_number", "risk_score", "error_count", "applicable_rules"], scores),
         )
-        findings = db.session.scalars(
-            db.select(Finding)
-            .filter_by(attempt_id=attempt_id)
-            .order_by(Finding.row_number, Finding.rule_id)
-        ).yield_per(2000)
-        fields = ["row_number", "rule_id", "outcome", "severity", "weight", "message"]
         finding_key = prefix + "findings.csv"
-        store().put(
-            finding_key,
-            csv_bytes(fields, ([getattr(f, field) for field in fields] for f in findings)),
-        )
+        export_findings(job_id, attempt_id, processed, finding_key)
         heartbeat(job_id, attempt_id, processed)
         db.session.execute(
             update(Job)
@@ -370,9 +398,7 @@ def request_purge(job, actor):
 
 
 def purge_pending():
-    jobs = db.session.scalars(
-        db.select(Job).where(Job.state.in_(["purging", "purged"])).limit(200)
-    ).all()
+    jobs = db.session.scalars(db.select(Job).where(Job.state == "purging").limit(200)).all()
     for job in jobs:
         try:
             store().delete_prefix(f"jobs/{job.id}/")

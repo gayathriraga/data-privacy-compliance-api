@@ -19,7 +19,9 @@ def register(app):
             digest = validate_definition(definition)
             existing = db.session.scalar(
                 db.select(RuleSet).filter_by(
-                    industry=definition["industry"], version=definition["version"]
+                    workspace_id=None,
+                    industry=definition["industry"],
+                    version=definition["version"],
                 )
             )
             if existing:

@@ -51,3 +51,17 @@ def test_broker_outage_does_not_lose_outbox(application, client, headers):
 def test_csv_export_formula_protection():
     exported = csv_bytes(["value"], [["=IMPORTXML('url')"], [" @SUM(A1)"], ["safe"]])
     assert b"'=IMPORTXML" in exported and b"' @SUM" in exported
+
+
+def test_failed_attempt_limit_is_enforced(application, client, headers):
+    from app.jobs import fail_attempt
+
+    job_id = upload(client, headers()).json["id"]
+    with application.app_context():
+        for _ in range(application.config["MAX_ATTEMPTS"]):
+            attempt = claim(job_id)
+            assert attempt
+            fail_attempt(job_id, attempt, retryable=True)
+        assert db.session.get(Job, job_id).state == "failed"
+        assert claim(job_id) is None
+    assert client.post(f"/api/v2/jobs/{job_id}/retry", headers=headers()).status_code == 409

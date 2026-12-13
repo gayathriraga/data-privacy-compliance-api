@@ -269,7 +269,12 @@ def download(job_id, artifact_id):
 def retry_job(job_id):
     job = job_access(job_id, owner_only=g.membership.role != "admin")
     # Scope check plus a row lock serialize two simultaneous retries.
-    job = db.session.scalar(db.select(Job).where(Job.id == job.id).with_for_update())
+    job = db.session.scalar(
+        db.select(Job)
+        .where(Job.id == job.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if job.state != "failed" or job.attempt_count >= current_app.config["MAX_ATTEMPTS"]:
         abort(409, "Job is not eligible for retry")
     job.state = "queued"
@@ -285,7 +290,12 @@ def retry_job(job_id):
 @roles("analyst", "admin")
 def purge_job(job_id):
     job = job_access(job_id, owner_only=g.membership.role != "admin")
-    job = db.session.scalar(db.select(Job).where(Job.id == job.id).with_for_update())
+    job = db.session.scalar(
+        db.select(Job)
+        .where(Job.id == job.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     request_purge(job, g.principal)
     return jsonify(id=job.id, state=job.state), 202
 

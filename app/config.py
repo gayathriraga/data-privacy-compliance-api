@@ -26,7 +26,6 @@ def settings():
         "APPLICATION_VERSION": os.getenv("APPLICATION_VERSION", "2.0.0.dev1"),
         "SESSION_TYPE": "redis",
         "SESSION_KEY_PREFIX": "privacy:session:",
-        "SESSION_USE_SIGNER": True,
         "SESSION_COOKIE_NAME": "privacy_session",
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",

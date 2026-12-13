@@ -118,11 +118,68 @@ def test_session_csrf_and_workspace_selection(application, client):
     assert client.post("/workspace", data={"workspace": "two"}).status_code == 400
 
 
+def test_membership_changes_revoke_existing_tokens(client, headers):
+    analyst_token = headers()
+    assert client.get("/api/v2/jobs", headers=analyst_token).status_code == 200
+    assert (
+        client.put(
+            "/api/v2/memberships",
+            json={"subject": "admin", "role": "removed"},
+            headers=headers("admin"),
+        ).status_code
+        == 409
+    )
+    assert (
+        client.put(
+            "/api/v2/memberships",
+            json={"subject": "analyst", "role": "removed"},
+            headers=headers("admin"),
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/v2/jobs", headers=analyst_token).status_code == 403
+
+
+def test_invalid_bearer_does_not_fall_back_to_browser_session(client):
+    with client.session_transaction() as session:
+        session["principal"] = principal_id(ISSUER, "analyst")
+    assert (
+        client.get("/api/v2/jobs", headers={"Authorization": "Bearer not-a-token"}).status_code
+        == 401
+    )
+
+
 def test_safe_csv_validation(client, headers):
     for content in [b"", b"email,email\na,b", b"email\nuser", b"\xff\xfe\x00"]:
         assert upload(client, headers(), content=content).status_code == 400
     assert client.get("/api/v2/jobs?page=bad", headers=headers()).status_code == 400
     assert client.get("/api/v2/jobs?limit=1000", headers=headers()).status_code == 400
+
+
+def test_upload_limits(application, client, headers):
+    application.config["MAX_ROWS"] = 1
+    assert upload(client, headers()).status_code == 400
+    application.config["MAX_ROWS"] = 100000
+    application.config["MAX_CONTENT_LENGTH"] = 100
+    assert upload(client, headers()).status_code == 413
+
+
+def test_workspace_rule_visibility(client, headers):
+    definition = json.loads((ROOT / "rule_sets/general.json").read_text())
+    definition["version"] = "private-version"
+    response = client.post("/api/v2/rule-sets", json=definition, headers=headers("admin"))
+    version = response.json["id"]
+    other = client.get("/api/v2/rule-sets", headers=headers("outsider")).json
+    assert version not in {item["id"] for item in other["items"]}
+    response = client.post(
+        "/api/v2/jobs",
+        headers=headers("outsider"),
+        data={
+            "rule_set_id": version,
+            "file": (io.BytesIO((ROOT / "examples/general.csv").read_bytes()), "general.csv"),
+        },
+    )
+    assert response.status_code == 400
 
 
 def test_rule_publication_immutability_and_retirement(application, client, headers):

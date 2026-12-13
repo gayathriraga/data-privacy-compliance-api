@@ -1,58 +1,72 @@
-# Data Privacy Compliance API
+# Privacy Compliance ? V2
 
-An original innovation by **Gayathri S**, developed as an MBA project: a rule-based Compliance-as-a-Service prototype combining CSV checks, risk scoring, audit trails and Power BI reporting. The accompanying academic report retains the project's team attribution.
+An original innovation by **Gayathri S**, evolving from an MBA rule-checking prototype into an authenticated, auditable dataset-evaluation application.
 
-## What it does
+> V2 is under development on the feature branch / pull request. The original MBA submission is preserved at [v1.0](https://github.com/gayathriraga/data-privacy-compliance-api/tree/v1.0). No production certification or public hosted service is claimed.
 
-Upload a CSV for general, finance, healthcare or retail checks. The Flask API evaluates industry-specific rules, annotates records with flags, severity and descriptions, calculates a weighted risk score, and exports an audit trail.
+## Evaluate. Investigate. Explain.
 
-## Files
+An analyst uploads a CSV and chooses a published policy version. A background worker evaluates each row in an isolated job. The live dashboard shows progress, risk distribution and paginated findings; authorized users can export results without copying personal data into finding messages.
 
-- [Upload API](src/api.py) and [rule definitions](src/compliance_rules.py).
-- [Example inputs](examples/): four original project sample files.
-- [Power BI dashboard](dashboard/compliance-dashboard.pbix).
-- [Project report](reports/project-report.pdf).
-- [Architecture](assets/architecture.png).
-- The additional app.py and pii_classifier.py files preserve earlier data-integration and PII-detection experiments. They are not the upload API's entry point.
+### What changed
 
-## Run the original upload API
+| MBA prototype | V2 |
+|---|---|
+| Hardcoded Windows directory | Environment-based configuration and private object storage |
+| Shared output files | Unique jobs and fenced, attempt-specific exports |
+| No authentication | OIDC login and workspace-scoped analyst/reviewer/admin roles |
+| CSV-only state | PostgreSQL jobs, findings, rule versions and audit events |
+| Synchronous request processing | Celery, Redis, durable outbox and worker-crash recovery |
+| Inline rule lambdas | Validated JSON policies and registered evaluators |
+| Flask development server | Non-root containers and Gunicorn |
+| Manual verification | Regression tests, real-service integration tests and OIDC browser tests |
+| Power BI only | Live web dashboard; original Power BI artifact retained |
 
-Use Python 3.12:
+## Start locally
 
-```powershell
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python src/api.py
+Prerequisites: Python 3.12+ and Docker with Compose v2 / Linux containers.
+
+1. Add `127.0.0.1 identity` to your local hosts file so your browser and containers use the same OIDC issuer.
+2. From the repository root:
+
+```sh
+python scripts/configure.py
+docker compose up -d --build
 ```
 
-The original script writes to **C:/ComplianceDashboardData** and creates that directory on startup. Change OUTPUT_DIR in src/api.py for your environment. Its direct-script entry point starts the Flask development server with debug enabled and listens on all interfaces; for a loopback-only local demo instead run:
+3. Open **http://localhost:8000**. Sign in as `analyst`, `reviewer` or `admin` with the generated `DEMO_PASSWORD` in your local `.env`.
+4. Upload [examples/general.csv](examples/general.csv), select the general policy and run the evaluation.
 
-```powershell
-New-Item -ItemType Directory -Force C:/ComplianceDashboardData
-.venv/Scripts/python -m flask --app src/api.py run --host 127.0.0.1
+Configuration is generated locally and ignored by Git. The demo stack seeds an identity realm, database memberships, four rule sets and a private bucket. The local AWS emulator is for development only; use a real private S3-compatible service for hosting. See the [runbook](docs/operations.md) for Windows prerequisites, tests, backups and hosting settings.
+
+## Verification
+
+- Unit tests cover deterministic rule behavior, malformed inputs, workspace/owner isolation, idempotency, expired leases, purge, CSV exports and migration drift.
+- Integration tests use actual PostgreSQL, Redis, S3-compatible storage, Keycloak and Celery. They exercise concurrent jobs, duplicate delivery, broker outage, worker kill/recovery, authorization and backup restore.
+- Browser tests sign in through OIDC, upload a CSV, wait for results, filter findings, download an export and sign out.
+- CI results and screenshots are published as workflow artifacts. Do not infer a successful deployment from the presence of tests; inspect the branch's current checks.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest tests/unit -q
 ```
 
-In another terminal, submit a bundled example:
+The full-stack test command and its destructive, disposable-environment assumptions are documented in the [runbook](docs/operations.md).
 
-```powershell
-curl.exe -F "file=@examples/finance_compliance_sample_large.csv" http://127.0.0.1:5000/upload/finance -o finance_compliance_flags.csv
-```
+## API and design
 
-Power BI Desktop is needed to open the dashboard. Its data-source paths must be configured for your output directory; automatic refresh has not been verified.
+- [API contract](docs/api.md): asynchronous submissions, role boundaries, filters, downloads and rule publication.
+- [Architecture and V1/V2 decisions](docs/architecture.md): consistency, privacy and changed rule semantics.
+- [Operations](docs/operations.md): startup, identity setup, retention, recovery and backup/restore.
+- [Policy definitions](rule_sets/): the four versioned illustrative rule sets.
+- [Synthetic fixtures](examples/): reproducible examples without real customer data.
 
-## Verified behavior
+## Original submission
 
-Using temporary output storage, all four 120-row examples returned HTTP 200 and generated 2,040 audit events in total. An unsupported industry returned HTTP 400. This verified the upload route, not the companion experiments or live dashboard refresh.
+The academic [report](reports/project-report.pdf), [architecture illustration](assets/architecture.png) and [Power BI dashboard](dashboard/compliance-dashboard.pbix) preserve the project's origins and team attribution. Their behavior is not the V2 runtime contract. Original source and original example data remain accessible at the `v1.0` tag.
 
-## Prototype limitations
+## Scope and limitations
 
-This repository preserves the submitted implementation; it does not silently change its behavior:
+This application evaluates configured policies; it does not certify legal compliance. The initial thresholds are illustrative and need separate policy review for real use. Raw input downloads are submitter-only; reviewers can inspect sanitized findings. A job with evaluator errors is visibly incomplete, not silently compliant.
 
-- Some email/phone checks return regex match objects rather than booleans. Their CSV serialization may include matched contact text.
-- Checks use simplified illustrative rules and current-time retention calculations. They are not a legal compliance certification.
-- Uploads overwrite each industry's output file; concurrent uploads are not isolated.
-- There is no authentication or production deployment configuration.
-- Earlier app.py and pii_classifier.py experiments reference an obsolete local C-drive dataset layout and need separate path configuration.
-- Generated audit logs and previous output CSVs are excluded.
-
-The original source collection remains unchanged.
+Purge is asynchronous and recoverable across the database and object store. Versioned policy changes do not rewrite past results. The default Compose stack is a local demo, not an internet-ready hosting configuration; HTTPS, production identity/storage, backup policies and infrastructure monitoring must be configured for the chosen host.
