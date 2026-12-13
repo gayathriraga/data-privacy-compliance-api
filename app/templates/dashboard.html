@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}"><meta name="role" content="{{ role }}">
+<title>Workspace · Privacy Compliance</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='dashboard.js') }}" defer></script></head>
+<body><header class="topbar"><a href="/" class="brand">Privacy<span>Compliance</span></a>
+<div class="account"><span class="role">{{ role }}</span><form action="{{ url_for('auth.logout') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">Sign out</button></form></div></header>
+<div class="workspace"><aside>
+<form action="/workspace" method="post" class="workspace-picker"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="workspace">Workspace</label><select name="workspace" id="workspace">
+{% for m in memberships %}<option value="{{ m.workspace_id }}" {% if m.workspace_id == workspace %}selected{% endif %}>{{ m.workspace_id[:8] }}</option>{% endfor %}
+</select>{% if memberships|length > 1 %}<button class="secondary">Switch workspace</button>{% endif %}</form>
+{% if role in ['analyst','admin'] %}
+<section class="upload"><h2>New evaluation</h2><form id="upload-form">
+<label for="rules">Policy &amp; version</label><select id="rules" name="rule_set_id" required><option value="">Loading policies…</option></select>
+<label for="csv">Dataset</label><input id="csv" type="file" name="file" accept=".csv,text/csv" required>
+<p class="muted">UTF-8 CSV · up to 10 MiB by default</p><details><summary>Required columns</summary><p id="columns" class="columns"></p></details>
+<button class="button" type="submit" id="submit">Run evaluation <span aria-hidden="true">→</span></button>
+</form></section>{% endif %}
+<div class="aside-note"><strong>Versioned. Isolated. Traceable.</strong><p>Findings contain rule outcomes, not copied personal data. Each evaluation pins its policy version and timestamp.</p></div>
+</aside><main><div class="page-heading"><div><p class="eyebrow">Evaluation workspace</p><h1>Policy, put to the test.</h1></div><button id="refresh" class="secondary">Refresh</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<section class="panel"><div class="section-heading"><h2>Evaluations</h2><span id="job-count" class="muted"></span></div>
+<div class="table-scroll"><table><thead><tr><th>Run</th><th>Policy</th><th>Status</th><th>Progress</th><th>Started (UTC)</th></tr></thead><tbody id="jobs"></tbody></table></div>
+<div class="pagination"><button id="prev-jobs" class="text-button">← Previous</button><span id="jobs-page"></span><button id="next-jobs" class="text-button">Next →</button></div></section>
+<section id="detail" class="panel" hidden><div class="section-heading"><div><h2 id="detail-title"></h2><p id="detail-meta" class="muted"></p></div><div class="actions" id="job-actions"></div></div>
+<div id="summary" class="summary"></div><p id="failure" role="status"></p><div id="downloads" class="actions"></div>
+<div id="findings-section" hidden><div class="section-heading"><h3>Findings</h3><div class="filters">
+<label>Outcome<select id="outcome"><option value="">All outcomes</option><option>pass</option><option>fail</option><option>not_applicable</option><option>error</option></select></label>
+<label>Severity<select id="severity"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></label>
+<label>Rule<select id="rule-filter"><option value="">All rules</option></select></label></div></div>
+<div class="table-scroll"><table><thead><tr><th>Row</th><th>Rule</th><th>Outcome</th><th>Severity</th><th>Risk</th><th>Finding</th></tr></thead><tbody id="findings"></tbody></table></div>
+<div class="pagination"><button id="prev-findings" class="text-button">← Previous</button><span id="findings-page"></span><button id="next-findings" class="text-button">Next →</button></div></div>
+</section><footer>Illustrative policy checks, not a legal compliance certification. <span>Original innovation · Gayathri S</span></footer>
+</main></div></body></html>

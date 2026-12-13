@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.0.2
+ruff==0.14.9
+fakeredis==2.32.1
+moto[s3]==5.1.18
+playwright==1.57.0

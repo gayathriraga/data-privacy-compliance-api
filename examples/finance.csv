@@ -1,0 +1,3 @@
+credit_card_number,audit_logged,transaction_amount,country,customer_id,transaction_id
+XXXX-1234,true,125,USA,synthetic-001,txn-001
+4111111111111111,false,15000,Iran,synthetic-002,txn-002

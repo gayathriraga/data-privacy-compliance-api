@@ -1,0 +1,78 @@
+{
+  "industry": "finance",
+  "version": "2.0.0",
+  "evaluator_version": "1",
+  "rules": [
+    {
+      "id": "masked-card",
+      "operator": "masked",
+      "fields": [
+        "credit_card_number"
+      ],
+      "severity": "critical",
+      "weight": 10
+    },
+    {
+      "id": "audit-trail",
+      "operator": "boolean",
+      "fields": [
+        "audit_logged"
+      ],
+      "severity": "critical",
+      "weight": 8
+    },
+    {
+      "id": "large-transaction",
+      "operator": "below",
+      "fields": [
+        "transaction_amount"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "parameters": {
+        "maximum": 10000
+      }
+    },
+    {
+      "id": "restricted-region",
+      "operator": "not_in",
+      "fields": [
+        "country"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "parameters": {
+        "values": [
+          "Iran",
+          "North Korea",
+          "Syria",
+          "Cuba"
+        ]
+      }
+    },
+    {
+      "id": "amount-range",
+      "operator": "range",
+      "fields": [
+        "transaction_amount"
+      ],
+      "severity": "medium",
+      "weight": 2,
+      "parameters": {
+        "minimum": 1,
+        "maximum": 1000000
+      }
+    },
+    {
+      "id": "required-fields",
+      "operator": "required",
+      "fields": [
+        "customer_id",
+        "transaction_id",
+        "transaction_amount"
+      ],
+      "severity": "low",
+      "weight": 2
+    }
+  ]
+}

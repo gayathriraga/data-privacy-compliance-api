@@ -1,0 +1,77 @@
+name: V2 verification
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests scripts migrations
+      - run: ruff format --check app tests scripts migrations
+      - run: pytest tests/unit -q --junitxml=test-results/unit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-results
+          path: test-results
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Configure isolated demo stack
+        run: |
+          python scripts/configure.py
+          sed -i 's/LEASE_SECONDS=120/LEASE_SECONDS=30/' .env
+          echo '127.0.0.1 identity' | sudo tee -a /etc/hosts
+          docker compose config --quiet
+          docker compose up -d --build
+      - name: Wait for API and identity provider
+        run: |
+          python - <<'PY'
+          import time, requests
+          for url in ['http://localhost:8000/health/ready', 'http://identity:8080/realms/compliance/.well-known/openid-configuration']:
+              for i in range(120):
+                  try:
+                      if requests.get(url, timeout=3).status_code == 200:
+                          break
+                  except requests.RequestException:
+                      pass
+                  time.sleep(2)
+              else:
+                  raise SystemExit('Stack did not become ready')
+          PY
+      - name: Real-service integration and OIDC browser tests
+        env:
+          RUN_STACK_TESTS: '1'
+          NO_PROXY: localhost,127.0.0.1,identity
+        run: pytest tests/integration tests/browser -q --junitxml=test-results/stack.xml
+      - name: Container diagnostics
+        if: failure()
+        run: docker compose logs --tail=100 web worker dispatcher init postgres storage identity
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stack-results
+          path: test-results
+      - if: always()
+        run: docker compose down -v
