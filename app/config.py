@@ -1,0 +1,35 @@
+import os
+
+
+def settings():
+    return {
+        "SECRET_KEY": os.getenv("SECRET_KEY"),
+        "SQLALCHEMY_DATABASE_URI": os.getenv("DATABASE_URL"),
+        "SQLALCHEMY_TRACK_MODIFICATIONS": False,
+        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
+        "REDIS_URL": os.getenv("REDIS_URL", "redis://redis:6379/0"),
+        "S3_ENDPOINT": os.getenv("S3_ENDPOINT", "http://storage:9000"),
+        "S3_BUCKET": os.getenv("S3_BUCKET", "compliance"),
+        "S3_ACCESS_KEY": os.getenv("S3_ACCESS_KEY"),
+        "S3_SECRET_KEY": os.getenv("S3_SECRET_KEY"),
+        "S3_REGION": os.getenv("S3_REGION", "us-east-1"),
+        "OIDC_ISSUER": os.getenv("OIDC_ISSUER", "http://identity:8080/realms/compliance"),
+        "OIDC_CLIENT_ID": os.getenv("OIDC_CLIENT_ID", "compliance-web"),
+        "OIDC_CLIENT_SECRET": os.getenv("OIDC_CLIENT_SECRET"),
+        "OIDC_AUDIENCE": os.getenv("OIDC_AUDIENCE", "compliance-api"),
+        "PUBLIC_URL": os.getenv("PUBLIC_URL", "http://localhost:8000"),
+        "MAX_CONTENT_LENGTH": int(os.getenv("UPLOAD_MAX_BYTES", str(10 * 1024 * 1024))),
+        "MAX_ROWS": int(os.getenv("UPLOAD_MAX_ROWS", "100000")),
+        "LEASE_SECONDS": int(os.getenv("LEASE_SECONDS", "120")),
+        "MAX_ATTEMPTS": int(os.getenv("MAX_ATTEMPTS", "3")),
+        "RETENTION_DAYS": int(os.getenv("RETENTION_DAYS", "7")),
+        "APPLICATION_VERSION": os.getenv("APPLICATION_VERSION", "2.0.0.dev1"),
+        "SESSION_TYPE": "redis",
+        "SESSION_KEY_PREFIX": "privacy:session:",
+        "SESSION_COOKIE_NAME": "privacy_session",
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_COOKIE_SECURE": os.getenv("COOKIE_SECURE", "true").lower() == "true",
+        "PERMANENT_SESSION_LIFETIME": 1800,
+        "WTF_CSRF_TIME_LIMIT": 1800,
+    }

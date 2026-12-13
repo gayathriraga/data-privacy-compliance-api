@@ -1,0 +1,38 @@
+{
+  "industry": "retail",
+  "version": "2.0.0",
+  "evaluator_version": "1",
+  "rules": [
+    {
+      "id": "masked-card",
+      "operator": "masked",
+      "fields": [
+        "payment_card"
+      ],
+      "severity": "critical",
+      "weight": 8
+    },
+    {
+      "id": "purchase-retention",
+      "operator": "retention",
+      "fields": [
+        "last_transaction_date"
+      ],
+      "severity": "medium",
+      "weight": 2,
+      "parameters": {
+        "years": 2
+      }
+    },
+    {
+      "id": "phone-in-email",
+      "operator": "phone_not_email",
+      "fields": [
+        "phone",
+        "email"
+      ],
+      "severity": "low",
+      "weight": 1
+    }
+  ]
+}

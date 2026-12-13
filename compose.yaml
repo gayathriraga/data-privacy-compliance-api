@@ -1,0 +1,91 @@
+name: privacy-compliance
+x-app: &app
+  build: .
+  image: privacy-compliance:development
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    storage:
+      condition: service_healthy
+    identity:
+      condition: service_started
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_USER: compliance
+      POSTGRES_DB: compliance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/configure.py first}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compliance -d compliance"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7.4.7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  storage:
+    image: localstack/localstack:4.12.0
+    environment:
+      SERVICES: s3
+      PERSISTENCE: "1"
+      AWS_DEFAULT_REGION: us-east-1
+    volumes: ["storage-data:/var/lib/localstack"]
+    healthcheck:
+      test: ["CMD", "awslocal", "s3api", "list-buckets"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  identity:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://identity:8080
+      KC_HTTP_ENABLED: "true"
+    volumes:
+      - ./.local/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - identity-data:/opt/keycloak/data
+    ports: ["127.0.0.1:8080:8080"]
+  init:
+    <<: *app
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && flask --app app seed-rules && python scripts/bootstrap.py"]
+  web:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  worker:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    command: ["celery", "-A", "app.worker:celery", "worker", "--concurrency=2", "--loglevel=INFO"]
+  dispatcher:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    command: ["flask", "--app", "app", "dispatch"]
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
+  identity-data:

@@ -1,0 +1,62 @@
+{
+  "industry": "general",
+  "version": "2.0.0",
+  "evaluator_version": "1",
+  "rules": [
+    {
+      "id": "consent",
+      "operator": "boolean",
+      "fields": [
+        "consent_given"
+      ],
+      "severity": "critical",
+      "weight": 5
+    },
+    {
+      "id": "email",
+      "operator": "email",
+      "fields": [
+        "email"
+      ],
+      "severity": "high",
+      "weight": 3
+    },
+    {
+      "id": "phone",
+      "operator": "phone",
+      "fields": [
+        "phone"
+      ],
+      "severity": "medium",
+      "weight": 3
+    },
+    {
+      "id": "deleted-data",
+      "operator": "deleted_pii",
+      "fields": [
+        "account_status",
+        "email",
+        "phone",
+        "address"
+      ],
+      "severity": "critical",
+      "weight": 7
+    },
+    {
+      "id": "retention",
+      "operator": "retention",
+      "fields": [
+        "created_at",
+        "country"
+      ],
+      "severity": "medium",
+      "weight": 2,
+      "parameters": {
+        "years": 3,
+        "years_by_country": {
+          "USA": 5
+        }
+      }
+    }
+  ]
+}

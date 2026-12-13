@@ -1,0 +1,37 @@
+{
+  "industry": "healthcare",
+  "version": "2.0.0",
+  "evaluator_version": "1",
+  "rules": [
+    {
+      "id": "health-in-logs",
+      "operator": "no_health_logs",
+      "fields": [
+        "health_info",
+        "data_source"
+      ],
+      "severity": "critical",
+      "weight": 9
+    },
+    {
+      "id": "research-anonymization",
+      "operator": "research_mask",
+      "fields": [
+        "research_flag",
+        "patient_id"
+      ],
+      "severity": "high",
+      "weight": 5
+    },
+    {
+      "id": "contact",
+      "operator": "contact",
+      "fields": [
+        "contact_phone",
+        "contact_email"
+      ],
+      "severity": "medium",
+      "weight": 3
+    }
+  ]
+}
